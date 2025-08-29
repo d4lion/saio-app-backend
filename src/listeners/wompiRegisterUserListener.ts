@@ -7,7 +7,10 @@ import { WompiPayoutEvent } from "../interfaces/IWompi"
 // Logger
 import { createLogger } from "../lib/logger"
 
-const logger = createLogger("WOMPI CREATE USER LISTENER")
+// Config
+import { config } from "../config"
+
+const logger = createLogger("FIREBASE CREATE USER")
 
 logger.info("Initialized")
 
@@ -17,6 +20,13 @@ eventBus.on("wompi.event.firebase.create.user", (event: WompiPayoutEvent) => {
 
   const email = transaction.customer_data.customer_references[0]?.value
   const id = transaction.customer_data.customer_references[1]?.value
+
+  // Payment link
+  const paymentLink = transaction.payment_link_id
+
+  // Ticket
+  const ticket =
+    paymentLink === config.paymentLinks.short.premium ? "premium" : "estandar"
 
   // Por defecto el password es el id
   const password = id
@@ -37,10 +47,10 @@ eventBus.on("wompi.event.firebase.create.user", (event: WompiPayoutEvent) => {
         role: "user",
         name: transaction.customer_data.full_name,
         userUpdated: false,
-        ticket:
-          process.env.BOLETA_PREMIUM_SHORT_LINK === transaction.payment_link_id
-            ? "premium"
-            : "estandar",
+        phone: transaction.customer_data.phone_number
+          ? transaction.customer_data.phone_number
+          : "",
+        ticket,
         customer: {
           email: transaction.customer_email,
           name: transaction.customer_data.full_name,
@@ -62,7 +72,12 @@ eventBus.on("wompi.event.firebase.create.user", (event: WompiPayoutEvent) => {
         createdAt: new Date(),
       }
 
-      db.collection("users").doc(user.uid).set(userObject)
+      db.collection("users")
+        .doc(user.uid)
+        .set(userObject)
+        .then(() => {
+          logger.info("User created: " + user.uid)
+        })
     })
     .catch((error) => {
       db.collection("logs").add({
