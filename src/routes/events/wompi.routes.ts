@@ -11,6 +11,7 @@ import { eventBus } from "../../lib/eventBus"
 
 // Logger
 import { createLogger } from "../../lib/logger"
+import { config } from "../../config"
 
 const logger = createLogger("WOMPI ROUTES")
 
@@ -27,8 +28,8 @@ const middleware = (
   const { transaction } = data
 
   // Payment links
-  const premiumPaymentLink = process.env.BOLETA_PREMIUM_SHORT_LINK
-  const standardPaymentLink = process.env.BOLETA_ESTANDAR_SHORT_LINK
+  const premiumPaymentLink = config.paymentLinks.short.premium
+  const standardPaymentLink = config.paymentLinks.short.standard
 
   const isVerified = isWompiEventVerified(WompiRequest)
 

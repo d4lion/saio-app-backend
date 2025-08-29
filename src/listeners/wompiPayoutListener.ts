@@ -7,7 +7,7 @@ import { WompiPayoutEvent } from "../interfaces/IWompi"
 // Logger
 import { createLogger } from "../lib/logger"
 
-const logger = createLogger("WOMPI PAYOUT LISTENER")
+const logger = createLogger("WOMPI PAYOUT")
 
 logger.info("Initialized")
 

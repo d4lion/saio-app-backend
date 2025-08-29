@@ -4,7 +4,7 @@ const logger = createLogger("EMAIL SERVICE")
 
 class EmailService {
   constructor() {
-    logger.info("Email service initialized")
+    logger.info("Initialized")
   }
 
   sendEmail(from: string, to: string, subject: string, body: string) {
